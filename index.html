@@ -1,0 +1,487 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-mono,'Courier New',monospace)}
+:root{--c-accent:#BA7517;--c-accent-bg:#FAEEDA;--c-accent-text:#633806;--c-danger-bg:#FCEBEB;--c-danger-text:#A32D2D;--c-success-bg:#EAF3DE;--c-success-text:#3B6D11;--c-info-bg:#E6F1FB;--c-info-text:#185FA5;--c-warn-bg:#FAEEDA;--c-warn-text:#854F0B}
+.wrap{padding:1rem 0 2rem}
+.header{border-bottom:1.5px solid var(--color-border-primary);padding-bottom:1rem;margin-bottom:1.5rem}
+.header h1{font-size:13px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.08em;text-transform:uppercase;font-family:var(--font-sans)}
+.header h2{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-top:4px;font-family:var(--font-sans)}
+.header p{font-size:13px;color:var(--color-text-secondary);margin-top:6px;font-family:var(--font-sans)}
+.tabs{display:flex;gap:4px;margin-bottom:1.5rem;flex-wrap:wrap}
+.tab{padding:6px 14px;font-size:12px;font-weight:500;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);font-family:var(--font-sans);transition:all .15s}
+.tab.active{background:var(--c-accent-bg);color:var(--c-accent-text);border-color:var(--c-accent)}
+.tab:hover:not(.active){background:var(--color-background-secondary)}
+.section{display:none}.section.visible{display:block}
+.section-label{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--color-text-tertiary);margin-bottom:1rem;font-family:var(--font-sans)}
+.hyp-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:.75rem;border-left:3px solid var(--c-accent)}
+.hyp-top{display:flex;align-items:flex-start;gap:10px}
+.hyp-num{font-size:11px;font-weight:500;background:var(--c-accent-bg);color:var(--c-accent-text);padding:2px 7px;border-radius:var(--border-radius-md);white-space:nowrap;font-family:var(--font-sans)}
+.hyp-stmt{font-size:14px;color:var(--color-text-primary);font-weight:500;font-family:var(--font-sans)}
+.hyp-source{font-size:11px;color:var(--color-text-tertiary);margin-top:6px;font-family:var(--font-mono)}
+.hyp-action{font-size:12px;color:var(--c-accent-text);margin-top:8px;background:var(--c-accent-bg);padding:6px 10px;border-radius:var(--border-radius-md);font-family:var(--font-sans);border-left:2px solid var(--c-accent)}
+.status-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.status-badge{font-size:11px;padding:3px 8px;border-radius:var(--border-radius-md);font-family:var(--font-sans);font-weight:500;cursor:pointer;border:0.5px solid transparent;transition:all .15s}
+.badge-validate{background:var(--c-success-bg);color:var(--c-success-text)}
+.badge-challenge{background:var(--c-danger-bg);color:var(--c-danger-text)}
+.badge-unclear{background:var(--color-background-secondary);color:var(--color-text-secondary);border-color:var(--color-border-secondary)}
+.badge-selected{outline:2px solid currentColor;outline-offset:1px}
+.checklist-group{margin-bottom:1.5rem}
+.checklist-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:.6rem;display:flex;align-items:center;gap:8px;font-family:var(--font-sans)}
+.checklist-title .ct-icon{font-size:16px;color:var(--c-accent)}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer}
+.check-item:last-child{border-bottom:none}
+.check-box{width:16px;height:16px;border:1.5px solid var(--color-border-secondary);border-radius:3px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.check-box.checked{background:var(--c-accent);border-color:var(--c-accent)}
+.check-box.checked::after{content:'✓';font-size:10px;color:#fff}
+.check-text{font-size:13px;color:var(--color-text-primary);font-family:var(--font-sans);line-height:1.5}
+.check-text.checked{color:var(--color-text-tertiary);text-decoration:line-through}
+.check-tag{font-size:10px;padding:1px 6px;border-radius:var(--border-radius-md);margin-left:6px;font-weight:500;white-space:nowrap;font-family:var(--font-sans);vertical-align:middle}
+.tag-teacher{background:#E1F5EE;color:#085041}
+.tag-student{background:#E6F1FB;color:#0C447C}
+.tag-system{background:#FAEEDA;color:#633806}
+.tag-critical{background:#FCEBEB;color:#791F1F}
+.progress-bar{height:4px;background:var(--color-background-secondary);border-radius:2px;margin-top:.5rem}
+.progress-fill{height:100%;background:var(--c-accent);border-radius:2px;transition:width .3s}
+.progress-label{font-size:11px;color:var(--color-text-tertiary);margin-top:4px;font-family:var(--font-sans)}
+.behavior-table{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--font-sans)}
+.behavior-table th{background:var(--color-background-secondary);padding:8px 10px;text-align:left;font-size:11px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-secondary);white-space:nowrap}
+.behavior-table td{padding:7px 10px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:top}
+.behavior-table td input,.behavior-table td select,.behavior-table td textarea{width:100%;font-size:12px;background:transparent;border:none;color:var(--color-text-primary);font-family:var(--font-sans);resize:none;outline:none}
+.behavior-table td input:focus,.behavior-table td textarea:focus{background:var(--color-background-secondary);border-radius:4px;padding:2px 4px}
+.behavior-table tr:hover td{background:var(--color-background-secondary)}
+.add-row-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;font-size:12px;color:var(--c-accent-text);background:var(--c-accent-bg);border:0.5px solid var(--c-accent);border-radius:var(--border-radius-md);cursor:pointer;margin-top:.75rem;font-family:var(--font-sans)}
+.impact-select{background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:4px;padding:2px 6px;font-size:11px;color:var(--color-text-primary);font-family:var(--font-sans);cursor:pointer}
+.impact-high{color:#A32D2D;background:#FCEBEB;border-color:#F09595}
+.impact-med{color:#854F0B;background:#FAEEDA;border-color:#EF9F27}
+.impact-low{color:#3B6D11;background:#EAF3DE;border-color:#97C459}
+.signals-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.signal-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+.signal-card.high{border-top:3px solid #639922}
+.signal-card.low{border-top:3px solid #E24B4A}
+.signal-header{font-size:12px;font-weight:500;font-family:var(--font-sans);margin-bottom:.75rem;display:flex;align-items:center;gap:6px}
+.signal-header .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-high{background:#639922}
+.dot-low{background:#E24B4A}
+.signal-item{font-size:12px;color:var(--color-text-primary);padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:flex-start;gap:8px;font-family:var(--font-sans);line-height:1.5}
+.signal-item:last-child{border-bottom:none}
+.signal-item::before{content:'→';color:var(--color-text-tertiary);flex-shrink:0;margin-top:1px}
+.redflag-item{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-left:3px solid #E24B4A;border-radius:var(--border-radius-md);padding:.9rem 1.1rem;margin-bottom:.65rem}
+.rf-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.rf-title{font-size:13px;font-weight:500;color:var(--color-text-primary);font-family:var(--font-sans)}
+.rf-severity{font-size:10px;padding:2px 7px;border-radius:var(--border-radius-md);font-weight:500;font-family:var(--font-sans)}
+.sev-critical{background:#FCEBEB;color:#791F1F}
+.sev-high{background:#FAEEDA;color:#633806}
+.rf-desc{font-size:12px;color:var(--color-text-secondary);margin-top:5px;font-family:var(--font-sans);line-height:1.6}
+.rf-research{font-size:11px;color:var(--color-text-tertiary);margin-top:6px;font-family:var(--font-mono)}
+.rf-observe{font-size:11px;color:var(--c-info-text);background:var(--c-info-bg);padding:5px 8px;border-radius:var(--border-radius-md);margin-top:6px;font-family:var(--font-sans)}
+.export-bar{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--color-background-secondary);border-radius:var(--border-radius-md);margin-top:1.5rem;flex-wrap:gap}
+.export-stat{font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)}
+.export-stat strong{color:var(--color-text-primary)}
+.export-btn{padding:6px 14px;font-size:12px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;color:var(--color-text-primary);font-family:var(--font-sans)}
+.export-btn:hover{background:var(--color-background-secondary)}
+.info-pill{font-size:11px;background:var(--c-info-bg);color:var(--c-info-text);padding:3px 8px;border-radius:var(--border-radius-md);display:inline-block;margin-left:6px;font-family:var(--font-sans)}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:1.5rem 0}
+</style>
+
+<div class="wrap">
+<h2 style="display:none" class="sr-only">Zoom Education Observation Framework — live research tool grounded in Milestone 1 secondary research findings</h2>
+
+<div class="header">
+  <p class="section-label" style="margin-bottom:4px">UX Research · Live Observation Tool</p>
+  <h2 class="header-h2" style="font-size:20px;font-weight:500;color:var(--color-text-primary);font-family:var(--font-sans)">Zoom for Education — Observation Framework</h2>
+  <p style="font-size:12px;color:var(--color-text-secondary);margin-top:5px;font-family:var(--font-sans)">Grounded in Milestone 1 secondary research · April 2026 · Use during live classroom sessions</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('hypotheses')"><i class="ti ti-flask" aria-hidden="true"></i> Hypotheses</div>
+  <div class="tab" onclick="switchTab('checklist')"><i class="ti ti-checklist" aria-hidden="true"></i> Observation Checklist</div>
+  <div class="tab" onclick="switchTab('tracker')"><i class="ti ti-table" aria-hidden="true"></i> Behavior Log</div>
+  <div class="tab" onclick="switchTab('signals')"><i class="ti ti-activity" aria-hidden="true"></i> Engagement Signals</div>
+  <div class="tab" onclick="switchTab('redflags')"><i class="ti ti-alert-triangle" aria-hidden="true"></i> UX Red Flags</div>
+</div>
+
+<div id="sec-hypotheses" class="section visible">
+  <p class="section-label">8 research-derived hypotheses to validate or challenge</p>
+
+  <div class="hyp-card">
+    <div class="hyp-top">
+      <span class="hyp-num">H1</span>
+      <span class="hyp-stmt">Students disengage significantly in virtual classrooms compared to in-person environments</span>
+    </div>
+    <div class="hyp-source">Source: EDUCAUSE Students & Technology Reports 2022–2024 · Cengage AI in Education Report 2025</div>
+    <div class="hyp-action">Watch for: camera off, no chat activity, no reactions, absent from breakout rooms, one-word responses</div>
+    <div class="status-row">
+      <span class="status-badge badge-validate" onclick="toggleStatus(this,'validate')">✓ Validated</span>
+      <span class="status-badge badge-challenge" onclick="toggleStatus(this,'challenge')">✗ Challenged</span>
+      <span class="status-badge badge-unclear" onclick="toggleStatus(this,'unclear')">? Unclear</span>
+    </div>
+  </div>
+
+  <div class="hyp-card">
+    <div class="hyp-top">
+      <span class="hyp-num">H2</span>
+      <span class="hyp-stmt">Teachers switch between 3+ tools per session (LMS + Zoom + whiteboard), causing workflow fragmentation and cognitive load</span>
+    </div>
+    <div class="hyp-source">Source: EDUCAUSE 2022–2024 · Only 19% satisfied with LMS-video integration (Campus Technology Survey 2023)</div>
+    <div class="hyp-action">Watch for: tab-switching on teacher screen, copy-pasting between tools, verbal confusion about which tool to use next, delays caused by tool transitions</div>
+    <div class="status-row">
+      <span class="status-badge badge-validate" onclick="toggleStatus(this,'validate')">✓ Validated</span>
+      <span class="status-badge badge-challenge" onclick="toggleStatus(this,'challenge')">✗ Challenged</span>
+      <span class="status-badge badge-unclear" onclick="toggleStatus(this,'unclear')">? Unclear</span>
+    </div>
+  </div>
+
+  <div class="hyp-card">
+    <div class="hyp-top">
+      <span class="hyp-num">H3</span>
+      <span class="hyp-stmt">Teachers use AI tools during class but feel unprepared or anxious — they avoid, misuse, or ignore AI Companion features</span>
+    </div>
+    <div class="hyp-source">Source: 85% feel unprepared to manage GenAI (CDT Report 2026) · 60% use AI tools but 71% lack formal training (Gallup 2025)</div>
+    <div class="hyp-action">Watch for: AI Companion not activated, teacher unaware of summary feature, surprise reactions when AI features trigger, deliberate avoidance of AI panels</div>
+    <div class="status-row">
+      <span class="status-badge badge-validate" onclick="toggleStatus(this,'validate')">✓ Validated</span>
+      <span class="status-badge badge-challenge" onclick="toggleStatus(this,'challenge')">✗ Challenged</span>
+      <span class="status-badge badge-unclear" onclick="toggleStatus(this,'unclear')">? Unclear</span>
+    </div>
+  </div>
+
+  <div class="hyp-card">
+    <div class="hyp-top">
+      <span class="hyp-num">H4</span>
+      <span class="hyp-stmt">Attendance tracking is a manual, error-prone task that creates visible friction and teacher frustration</span>
+    </div>
+    <div class="hyp-source">Source: Zoom offers no native attendance tracking (research gap table) · Top teacher job-to-be-done: track attendance (User Segmentation §5)</div>
+    <div class="hyp-action">Watch for: teachers manually calling names, screenshotting participant list, opening separate spreadsheet, verbal complaints about attendance, duplicate counting</div>
+    <div class="status-row">
+      <span class="status-badge badge-validate" onclick="toggleStatus(this,'validate')">✓ Validated</span>
+      <span class="status-badge badge-challenge" onclick="toggleStatus(this,'challenge')">✗ Challenged</span>
+      <span class="status-badge badge-unclear" onclick="toggleStatus(this,'unclear')">? Unclear</span>
+    </div>
+  </div>
+
+  <div class="hyp-card">
+    <div class="hyp-top">
+      <span class="hyp-num">H5</span>
+      <span class="hyp-stmt">Students use external generative AI tools (ChatGPT, etc.) during class without the teacher noticing</span>
+    </div>
+    <div class="hyp-source">Source: 88% of students used GenAI for academic work in 2025 (Engageli March 2026) · 43% of college students use ChatGPT and 90% rate it more effective than tutoring</div>
+    <div class="hyp-action">Watch for: students typing in windows not visible to teacher, unusually fast answer submissions, minimal participation but correct answers, split-screen setups</div>
+    <div class="status-row">
+      <span class="status-badge badge-validate" onclick="toggleStatus(this,'validate')">✓ Validated</span>
+      <span class="status-badge badge-challenge" onclick="toggleStatus(this,'challenge')">✗ Challenged</span>
+      <span class="status-badge badge-unclear" onclick="toggleStatus(this,'unclear')">? Unclear</span>
+    </div>
+  </div>
+
+  <div class="hyp-card">
+    <div class="hyp-top">
+      <span class="hyp-num">H6</span>
+      <span class="hyp-stmt">Technical difficulties actively block student participation and are a recurring source of session disruption</span>
+    </div>
+    <div class="hyp-source">Source: 44% of K-12 students cite technical difficulties as a participation barrier (Common Sense Media 2022)</div>
+    <div class="hyp-action">Watch for: students dropping and rejoining, mic/audio issues, screen share failures, teacher pausing session to troubleshoot, student chat messages about connection problems</div>
+    <div class="status-row">
+      <span class="status-badge badge-validate" onclick="toggleStatus(this,'validate')">✓ Validated</span>
+      <span class="status-badge badge-challenge" onclick="toggleStatus(this,'challenge')">✗ Challenged</span>
+      <span class="status-badge badge-unclear" onclick="toggleStatus(this,'unclear')">? Unclear</span>
+    </div>
+  </div>
+
+  <div class="hyp-card">
+    <div class="hyp-top">
+      <span class="hyp-num">H7</span>
+      <span class="hyp-stmt">Teachers have no real-time view of individual student engagement levels during a session</span>
+    </div>
+    <div class="hyp-source">Source: Only 32% of instructors say current tools measure participation adequately (EDUCAUSE Faculty Survey 2023) · Zoom has no per-student analytics (feature gap table §2)</div>
+    <div class="hyp-action">Watch for: teacher asking "is everyone following?" without data to confirm, repeated questions to silence, generic check-ins replacing targeted outreach, post-session teacher uncertainty about who was engaged</div>
+    <div class="status-row">
+      <span class="status-badge badge-validate" onclick="toggleStatus(this,'validate')">✓ Validated</span>
+      <span class="status-badge badge-challenge" onclick="toggleStatus(this,'challenge')">✗ Challenged</span>
+      <span class="status-badge badge-unclear" onclick="toggleStatus(this,'unclear')">? Unclear</span>
+    </div>
+  </div>
+
+  <div class="hyp-card">
+    <div class="hyp-top">
+      <span class="hyp-num">H8</span>
+      <span class="hyp-stmt">Students prefer an integrated platform and express frustration when forced to switch between Zoom, LMS, and other tools during a session</span>
+    </div>
+    <div class="hyp-source">Source: 53% of university students prefer integrated platforms (EDUCAUSE Student Technology Report 2023)</div>
+    <div class="hyp-action">Watch for: students asking "where do I submit?", confusion when teacher shares a link to a different system, drop-off when redirected to external tools, student complaints in chat</div>
+    <div class="status-row">
+      <span class="status-badge badge-validate" onclick="toggleStatus(this,'validate')">✓ Validated</span>
+      <span class="status-badge badge-challenge" onclick="toggleStatus(this,'challenge')">✗ Challenged</span>
+      <span class="status-badge badge-unclear" onclick="toggleStatus(this,'unclear')">? Unclear</span>
+    </div>
+  </div>
+</div>
+
+<div id="sec-checklist" class="section">
+  <div id="check-progress" style="margin-bottom:1.5rem">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <p class="section-label" style="margin:0">Observation checklist — <span id="check-count">0</span> / <span id="check-total">0</span> observed</p>
+      <span style="font-size:11px;color:var(--color-text-tertiary);font-family:var(--font-sans)">Tap to mark as observed</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="check-progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="checklist-group">
+    <div class="checklist-title"><i class="ti ti-device-desktop ct-icon" aria-hidden="true"></i> Teacher setup & workflow</div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">How many browser tabs / apps does the teacher have open at session start? <span class="check-tag tag-system">tool sprawl</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Does the teacher activate AI Companion / live transcript before or during the session? <span class="check-tag tag-teacher">AI use</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">How does the teacher take attendance — Zoom participant list, manual call, spreadsheet, or other? <span class="check-tag tag-critical">critical gap</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Does the teacher switch to a separate LMS (Canvas, Google Classroom, Blackboard) during the session? <span class="check-tag tag-system">fragmentation</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Does the teacher use Zoom Whiteboard, a third-party whiteboard, or share a slide deck? <span class="check-tag tag-system">tool choice</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Does the teacher use breakout rooms — and does managing them cause visible friction? <span class="check-tag tag-teacher">workflow</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">How does the teacher share assignment instructions — verbal, chat link, LMS, or screen share? <span class="check-tag tag-critical">critical gap</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Does the teacher check for student engagement — and if so, how (visual scan, verbal, polling)? <span class="check-tag tag-teacher">analytics gap</span></div></div>
+  </div>
+
+  <div class="checklist-group">
+    <div class="checklist-title"><i class="ti ti-users ct-icon" aria-hidden="true"></i> Student behavior & participation</div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">What % of students have cameras on at session start, mid-session, and end? <span class="check-tag tag-student">engagement proxy</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Are students using reactions (raise hand, emoji) or is the reaction panel ignored? <span class="check-tag tag-student">feature use</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Are students asking questions in chat vs. verbally vs. not at all? <span class="check-tag tag-student">engagement</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Do students navigate away from Zoom (visible by delayed responses, screen activity sounds)? <span class="check-tag tag-student">distraction</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Are students using other windows/apps during class — possible external AI tool use? <span class="check-tag tag-critical">AI integrity</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Do students experience confusion when redirected to an external platform (LMS, Google Forms, etc.)? <span class="check-tag tag-student">fragmentation</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Is there a drop-off in participation after technical difficulties? <span class="check-tag tag-critical">tech barrier</span></div></div>
+  </div>
+
+  <div class="checklist-group">
+    <div class="checklist-title"><i class="ti ti-robot ct-icon" aria-hidden="true"></i> AI Companion interaction</div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Is AI Companion's transcript/summary panel visible on the teacher's screen during the session? <span class="check-tag tag-teacher">AI awareness</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Does the teacher reference or share AI-generated lecture summaries with students? <span class="check-tag tag-teacher">AI use</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Do students ask questions that suggest they are unaware of AI summary/catch-up features? <span class="check-tag tag-student">AI awareness</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Are there moments of visible confusion or hesitation when AI features activate automatically? <span class="check-tag tag-teacher">AI anxiety</span></div></div>
+  </div>
+
+  <div class="checklist-group">
+    <div class="checklist-title"><i class="ti ti-alert-circle ct-icon" aria-hidden="true"></i> Systemic friction moments</div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">How much session time is lost to technical setup, troubleshooting, or tool-switching? <span class="check-tag tag-system">time waste</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Does the teacher express frustration verbally or visibly about the toolset? <span class="check-tag tag-teacher">pain point</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Are there moments where neither teacher nor students know which platform is the source of truth? <span class="check-tag tag-critical">critical gap</span></div></div>
+    <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-text">Does the teacher have a post-session workflow — and does it involve exporting data from Zoom? <span class="check-tag tag-system">LMS gap</span></div></div>
+  </div>
+</div>
+
+<div id="sec-tracker" class="section">
+  <p class="section-label">Behavior log — add observations in real time</p>
+  <div style="overflow-x:auto">
+  <table class="behavior-table" id="behavior-table">
+    <thead>
+      <tr>
+        <th style="width:60px">Time</th>
+        <th style="width:180px">Observed behavior</th>
+        <th style="width:170px">Related research insight</th>
+        <th style="width:150px">Issue identified</th>
+        <th style="width:90px">Impact</th>
+      </tr>
+    </thead>
+    <tbody id="behavior-tbody">
+      <tr>
+        <td><input type="text" placeholder="00:00" /></td>
+        <td><textarea rows="2" placeholder="Describe what you saw..."></textarea></td>
+        <td><textarea rows="2" placeholder="H1–H8 or free text..."></textarea></td>
+        <td><textarea rows="2" placeholder="e.g. No attendance data captured"></textarea></td>
+        <td><select class="impact-select" onchange="styleImpact(this)"><option value="">— Impact</option><option value="high">🔴 High</option><option value="med">🟡 Medium</option><option value="low">🟢 Low</option></select></td>
+      </tr>
+      <tr>
+        <td><input type="text" placeholder="00:00" /></td>
+        <td><textarea rows="2" placeholder="Describe what you saw..."></textarea></td>
+        <td><textarea rows="2" placeholder="H1–H8 or free text..."></textarea></td>
+        <td><textarea rows="2" placeholder="e.g. Teacher switched to 3rd tool mid-session"></textarea></td>
+        <td><select class="impact-select" onchange="styleImpact(this)"><option value="">— Impact</option><option value="high">🔴 High</option><option value="med">🟡 Medium</option><option value="low">🟢 Low</option></select></td>
+      </tr>
+      <tr>
+        <td><input type="text" placeholder="00:00" /></td>
+        <td><textarea rows="2" placeholder="Describe what you saw..."></textarea></td>
+        <td><textarea rows="2" placeholder="H1–H8 or free text..."></textarea></td>
+        <td><textarea rows="2" placeholder="e.g. Student confusion navigating to LMS"></textarea></td>
+        <td><select class="impact-select" onchange="styleImpact(this)"><option value="">— Impact</option><option value="high">🔴 High</option><option value="med">🟡 Medium</option><option value="low">🟢 Low</option></select></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="add-row-btn" onclick="addRow()"><i class="ti ti-plus" aria-hidden="true"></i> Add observation row</div>
+  <div style="margin-top:1rem;padding:.75rem 1rem;background:var(--color-background-secondary);border-radius:var(--border-radius-md)">
+    <p style="font-size:11px;color:var(--color-text-secondary);font-family:var(--font-sans)"><strong style="color:var(--color-text-primary)">Pre-filled reference links for column 3 (research insight):</strong> H1 = student disengagement · H2 = tool fragmentation · H3 = AI anxiety · H4 = attendance gap · H5 = external AI use · H6 = technical barriers · H7 = no engagement analytics · H8 = platform fragmentation</p>
+  </div>
+</div>
+
+<div id="sec-signals" class="section">
+  <p class="section-label">Engagement signal guide — what to look for during observation</p>
+  <div class="signals-grid">
+    <div class="signal-card high">
+      <div class="signal-header" style="color:var(--c-success-text)"><div class="dot dot-high"></div> High engagement signals</div>
+      <div class="signal-item">Camera on, posture forward, visible focus on screen</div>
+      <div class="signal-item">Unsolicited verbal responses or questions within 5s of prompt</div>
+      <div class="signal-item">Active use of reactions: raise hand, emoji, yes/no polls</div>
+      <div class="signal-item">Chat log shows substantive messages, not just "ok" or "yes"</div>
+      <div class="signal-item">Students self-correct or build on each other's answers</div>
+      <div class="signal-item">Students ask follow-up questions after AI summary or recap</div>
+      <div class="signal-item">Active participation resumes immediately after breakout rooms</div>
+      <div class="signal-item">Students complete in-session tasks without prompting</div>
+      <div class="signal-item">Students reference prior session content unprompted</div>
+    </div>
+    <div class="signal-card low">
+      <div class="signal-header" style="color:#A32D2D"><div class="dot dot-low"></div> Low engagement signals</div>
+      <div class="signal-item">Camera off with no stated reason — persists beyond first 5 min</div>
+      <div class="signal-item">Long silence after direct teacher question (5+ seconds)</div>
+      <div class="signal-item">Single-word or one-character chat responses ("k", "yes", "idk")</div>
+      <div class="signal-item">Delayed audio response suggesting screen was not active</div>
+      <div class="signal-item">Student asks question already answered in last 5 min — missed content</div>
+      <div class="signal-item">No use of reactions despite teacher explicitly prompting them</div>
+      <div class="signal-item">Visible multitasking: typing sounds during listening-only segments</div>
+      <div class="signal-item">Breakout room is silent — no collaboration occurring</div>
+      <div class="signal-item">Student disconnects and reconnects mid-session (technical drop or avoidance)</div>
+      <div class="signal-item">Teacher asks "is everyone still there?" more than twice per hour</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <p class="section-label">Teacher engagement proxy signals</p>
+  <div class="signals-grid">
+    <div class="signal-card high">
+      <div class="signal-header" style="color:var(--c-success-text)"><div class="dot dot-high"></div> Confident, in-flow teacher</div>
+      <div class="signal-item">No visible hesitation when switching to whiteboard or breakout rooms</div>
+      <div class="signal-item">Uses Zoom features without needing to search menus</div>
+      <div class="signal-item">Proactively enables AI features and references them to students</div>
+      <div class="signal-item">Post-session workflow is defined — knows where to find recordings</div>
+      <div class="signal-item">Session starts on time with minimal setup overhead</div>
+    </div>
+    <div class="signal-card low">
+      <div class="signal-header" style="color:#A32D2D"><div class="dot dot-low"></div> Stressed, context-switching teacher</div>
+      <div class="signal-item">Verbally apologises for needing to switch tools or reload</div>
+      <div class="signal-item">Manually records attendance in a secondary app mid-session</div>
+      <div class="signal-item">AI Companion panel is closed or not referenced once in session</div>
+      <div class="signal-item">Teacher unsure post-session who attended or who was engaged</div>
+      <div class="signal-item">More than 3 minutes of setup/troubleshooting before instruction starts</div>
+    </div>
+  </div>
+</div>
+
+<div id="sec-redflags" class="section">
+  <p class="section-label">UX red flags — moments where the product fails its users</p>
+
+  <div class="redflag-item">
+    <div class="rf-top">
+      <span class="rf-title">Attendance void — no automated record of who was present</span>
+      <span class="rf-severity sev-critical">Critical</span>
+    </div>
+    <div class="rf-desc">Teacher must manually record attendance using participant list screenshot, a spreadsheet, or verbal roll call. This creates errors, wastes session time, and produces no LMS-exportable record.</div>
+    <div class="rf-research">Research anchor: Zoom offers no native attendance tracking (Feature Gap table §2, High severity) · Top teacher job-to-be-done (User Segmentation §5)</div>
+    <div class="rf-observe">Observe: Does the teacher pause the session to do attendance? How long does it take? Do they lose engagement momentum?</div>
+  </div>
+
+  <div class="redflag-item">
+    <div class="rf-top">
+      <span class="rf-title">AI Companion is invisible — teachers don't know it's there or what it does</span>
+      <span class="rf-severity sev-critical">Critical</span>
+    </div>
+    <div class="rf-desc">Zoom's most differentiating education feature (AI Companion 3.0) goes unused because teachers haven't been onboarded. The technology gap has closed — the awareness and framing gap hasn't.</div>
+    <div class="rf-research">Research anchor: AI gap is "awareness and education-specific framing, not technology" (§7.3) · 71% of K-12 teachers lack formal AI training (Gallup/CDT 2026)</div>
+    <div class="rf-observe">Observe: Is AI Companion active? Does the teacher know how to share summaries with students? Any confusion when it auto-generates?</div>
+  </div>
+
+  <div class="redflag-item">
+    <div class="rf-top">
+      <span class="rf-title">Platform redirect confusion — students lost when sent to external LMS</span>
+      <span class="rf-severity sev-critical">Critical</span>
+    </div>
+    <div class="rf-desc">When teachers share assignment links or redirect to Canvas/Google Classroom mid-session, students lose context. There is no unified flow — the experience fragments across platforms and students drop off.</div>
+    <div class="rf-research">Research anchor: 53% of students prefer integrated platforms (EDUCAUSE 2023) · Only 19% of educators satisfied with LMS-video integration (Campus Technology Survey 2023)</div>
+    <div class="rf-observe">Observe: How many times does the teacher send students to a different platform? What happens to chat activity when they do?</div>
+  </div>
+
+  <div class="redflag-item">
+    <div class="rf-top">
+      <span class="rf-title">Engagement blindspot — teacher has no real-time signal on individual students</span>
+      <span class="rf-severity sev-critical">Critical</span>
+    </div>
+    <div class="rf-desc">Zoom's participant panel shows names and camera status but gives no engagement data per student. Teachers cannot tell who is cognitively present versus physically present. They default to blanket "is everyone following?" prompts.</div>
+    <div class="rf-research">Research anchor: Only 32% of instructors say current tools adequately measure real-time participation (EDUCAUSE 2023) · Google Classroom launched per-student AI analytics June 2025 — Zoom has none</div>
+    <div class="rf-observe">Observe: How does the teacher identify disengaged students? Do they rely on verbal cues alone? Do they catch silent non-participation?</div>
+  </div>
+
+  <div class="redflag-item">
+    <div class="rf-top">
+      <span class="rf-title">Shadow AI — students using external tools the teacher cannot see or govern</span>
+      <span class="rf-severity sev-high">High</span>
+    </div>
+    <div class="rf-desc">With 88% of students using generative AI for academic work, the classroom is full of invisible AI sessions running in parallel. Zoom provides no tools for teachers to detect, govern, or channel this use responsibly.</div>
+    <div class="rf-research">Research anchor: 88% of students used GenAI for assessments in 2025 (Engageli March 2026) · No AI academic integrity tools in Zoom (§7.4 What Zoom Still Lacks)</div>
+    <div class="rf-observe">Observe: Are students typing during listening periods? Are answers unusually fast or well-formed? Does the teacher have any mechanism to detect AI use?</div>
+  </div>
+
+  <div class="redflag-item">
+    <div class="rf-top">
+      <span class="rf-title">Tool-switching dead time — session momentum lost to platform juggling</span>
+      <span class="rf-severity sev-high">High</span>
+    </div>
+    <div class="rf-desc">Every time a teacher switches between Zoom, a whiteboard, an LMS, and a separate chat tool, there is a micro-disruption. Accumulated over a session, these pauses erode instructional time and disengage students.</div>
+    <div class="rf-research">Research anchor: Faculty consistently use 3+ separate tools per class (EDUCAUSE 2022–2024) · IT admins manage average 16+ software tools, driving consolidation demand (Gartner 2023)</div>
+    <div class="rf-observe">Observe: Timestamp each tool switch. Calculate total dead time. Note whether students re-engage after each switch or stay disengaged.</div>
+  </div>
+
+  <div class="redflag-item">
+    <div class="rf-top">
+      <span class="rf-title">Post-session data loss — no automatic sync of session data to LMS</span>
+      <span class="rf-severity sev-high">High</span>
+    </div>
+    <div class="rf-desc">When a session ends, attendance records, transcripts, AI summaries, and whiteboard content exist in Zoom but don't flow automatically into the LMS. Teachers must manually extract and re-upload this data.</div>
+    <div class="rf-research">Research anchor: LMS/gradebook integration gap is "High" (feature gap table §2) · LTI integration only partial for Zoom (feature comparison §4.1)</div>
+    <div class="rf-observe">Observe: What does the teacher do immediately after ending the session? Do they manually download the transcript? How long does post-session admin take?</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function switchTab(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('visible'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('visible');
+  const tabs={'hypotheses':0,'checklist':1,'tracker':2,'signals':3,'redflags':4};
+  document.querySelectorAll('.tab')[tabs[name]].classList.add('active');
+}
+
+function toggleStatus(el,type){
+  const row=el.closest('.status-row');
+  row.querySelectorAll('.status-badge').forEach(b=>b.classList.remove('badge-selected'));
+  el.classList.add('badge-selected');
+}
+
+function toggleCheck(item){
+  const box=item.querySelector('.check-box');
+  const text=item.querySelector('.check-text');
+  box.classList.toggle('checked');
+  text.classList.toggle('checked');
+  updateProgress();
+}
+
+function updateProgress(){
+  const total=document.querySelectorAll('.check-item').length;
+  const done=document.querySelectorAll('.check-box.checked').length;
+  document.getElementById('check-count').textContent=done;
+  document.getElementById('check-total').textContent=total;
+  document.getElementById('check-progress-fill').style.width=Math.round((done/total)*100)+'%';
+}
+
+function styleImpact(sel){
+  sel.className='impact-select';
+  if(sel.value==='high')sel.classList.add('impact-high');
+  else if(sel.value==='med')sel.classList.add('impact-med');
+  else if(sel.value==='low')sel.classList.add('impact-low');
+}
+
+function addRow(){
+  const tbody=document.getElementById('behavior-tbody');
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td><input type="text" placeholder="00:00" /></td><td><textarea rows="2" placeholder="Describe what you saw..."></textarea></td><td><textarea rows="2" placeholder="H1–H8 or free text..."></textarea></td><td><textarea rows="2" placeholder="e.g. Student confusion with tool switch"></textarea></td><td><select class="impact-select" onchange="styleImpact(this)"><option value="">— Impact</option><option value="high">🔴 High</option><option value="med">🟡 Medium</option><option value="low">🟢 Low</option></select></td>';
+  tbody.appendChild(tr);
+}
+
+updateProgress();
+</script>
